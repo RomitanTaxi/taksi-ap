@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visa Decision Game</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; }
+  #game { max-width: 700px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+  .card { border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px; background: #f9f9f9; }
+  button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+  #approve { background: #4CAF50; color: white; }
+  #deny { background: #f44336; color: white; }
+  #stats { margin-top: 20px; }
+</style>
+</head>
+<body>
+<div id="game">
+  <h2>Visa Decision - AQSh Elchisi</h2>
+  <div id="arizachi" class="card"></div>
+  <button id="approve">Ma'qullandi</button>
+  <button id="deny">Rad etildi</button>
+  <div id="stats">
+    <p>Diplomatic Reputation: <span id="reputation">50</span></p>
+    <p>Security Level: <span id="security">50</span></p>
+    <p>Round: <span id="round">1</span></p>
+  </div>
+</div>
+
+<script>
+let round = 1;
+let reputation = 50;
+let security = 50;
+
+// Arizachilar profillari
+const applicants = [
+  {
+    name: "John Smith",
+    purpose: "Tourism",
+    contact: "Self",
+    finance: "Enough",
+    history: "Clean",
+    family: "No US relatives",
+    risky: false,
+    lie: false
+  },
+  {
+    name: "Ali Reza",
+    purpose: "Work",
+    contact: "Company",
+    finance: "Low",
+    history: "Clean",
+    family: "No US relatives",
+    risky: true,
+    lie: true
+  },
+  {
+    name: "Maria Lopez",
+    purpose: "Study",
+    contact: "University",
+    finance: "Enough",
+    history: "Clean",
+    family: "Some US relatives",
+    risky: false,
+    lie: false
+  },
+  {
+    name: "Igor Petrov",
+    purpose: "Business",
+    contact: "Self",
+    finance: "High",
+    history: "Criminal record",
+    family: "No US relatives",
+    risky: true,
+    lie: true
+  }
+];
+
+// Tasodifiy arizachi tanlash
+function getRandomApplicant() {
+  return applicants[Math.floor(Math.random() * applicants.length)];
+}
+
+let currentApplicant = getRandomApplicant();
+
+function showApplicant() {
+  const card = document.getElementById("arizachi");
+  card.innerHTML = `
+    <strong>Name:</strong> ${currentApplicant.name}<br>
+    <strong>Purpose:</strong> ${currentApplicant.purpose}<br>
+    <strong>Contact/Invitation:</strong> ${currentApplicant.contact}<br>
+    <strong>Finance:</strong> ${currentApplicant.finance}<br>
+    <strong>History:</strong> ${currentApplicant.history}<br>
+    <strong>Family in US:</strong> ${currentApplicant.family}<br>
+    <strong>Interview Questions:</strong><br>
+    1. What is your purpose of visit?<br>
+    2. Who invited you or will you stay with?<br>
+    3. Can you afford your stay?<br>
+    4. Have you ever visited the US before?<br>
+    5. Do you have any criminal history?<br>
+  `;
+}
+
+function nextRound() {
+  round++;
+  document.getElementById("round").innerText = round;
+  currentApplicant = getRandomApplicant();
+  showApplicant();
+}
+
+function updateStats() {
+  document.getElementById("reputation").innerText = reputation;
+  document.getElementById("security").innerText = security;
+}
+
+// Ma'qullandi tugmasi
+document.getElementById("approve").addEventListener("click", () => {
+  if(currentApplicant.risky || currentApplicant.lie) {
+    reputation -= 10;
+    security -= 15;
+    alert("Oops! You approved a risky or lying applicant. Reputation and Security decreased!");
+  } else {
+    reputation += 10;
+    alert("Good job! Safe applicant approved. Reputation increased!");
+  }
+  updateStats();
+  nextRound();
+});
+
+// Rad etildi tugmasi
+document.getElementById("deny").addEventListener("click", () => {
+  if(currentApplicant.risky || currentApplicant.lie) {
+    security += 10;
+    alert("Good choice! Denied risky applicant. Security increased!");
+  } else {
+    reputation -= 5;
+    alert("Oops! Denied safe applicant. Reputation decreased!");
+  }
+  updateStats();
+  nextRound();
+});
+
+// Dastlabki arizachini ko‘rsatish
+showApplicant();
+
+</script>
+</body>
+</html>
